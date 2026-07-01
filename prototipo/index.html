@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MOTIONVERSE — Jogue com o Corpo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* ==========================================================================
+   MOTIONVERSE — Landing Page Single Page (lançamento do jogo)
+   CSS embutido: variáveis, layout, glassmorphism, animações
+   ========================================================================== */
+:root{
+  --neon-blue:#00e5ff; --neon-blue-soft:#33c9ff;
+  --neon-purple:#a855f7; --neon-purple-soft:#c084fc;
+  --bg-black:#05060a; --white:#f5f7fb; --gray:#9aa3b5;
+  --glass-bg:rgba(255,255,255,0.05); --glass-border:rgba(255,255,255,0.12);
+  --gradient-main:linear-gradient(135deg,var(--neon-blue) 0%,var(--neon-purple) 100%);
+  --glow-blue:0 0 25px rgba(0,229,255,.35); --glow-purple:0 0 25px rgba(168,85,247,.35);
+  --ease:cubic-bezier(.22,1,.36,1);
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{background:var(--bg-black);color:var(--white);font-family:'Poppins',sans-serif;overflow-x:hidden;position:relative;}
+#bg{position:fixed;inset:0;z-index:-2;background:
+  radial-gradient(ellipse at 15% 20%,rgba(168,85,247,.18) 0%,transparent 60%),
+  radial-gradient(ellipse at 85% 75%,rgba(0,229,255,.18) 0%,transparent 60%),
+  var(--bg-black);}
+.grid{position:fixed;inset:0;z-index:-1;background-image:
+  linear-gradient(rgba(255,255,255,.03) 1px,transparent 1px),
+  linear-gradient(90deg,rgba(255,255,255,.03) 1px,transparent 1px);
+  background-size:48px 48px;mask-image:radial-gradient(ellipse at center,black 40%,transparent 90%);pointer-events:none;}
+::-webkit-scrollbar{width:10px;}
+::-webkit-scrollbar-track{background:var(--bg-black);}
+::-webkit-scrollbar-thumb{background:var(--gradient-main);border-radius:10px;}
+.particle{position:fixed;border-radius:50%;pointer-events:none;z-index:-1;opacity:.5;filter:blur(1px);}
+
+/* NAVBAR */
+.navbar{position:fixed;top:0;left:0;right:0;z-index:1000;display:flex;align-items:center;justify-content:space-between;padding:22px 6%;transition:.4s var(--ease);}
+.navbar.scrolled{background:rgba(5,6,10,.75);backdrop-filter:blur(16px);border-bottom:1px solid var(--glass-border);padding:14px 6%;box-shadow:0 4px 30px rgba(0,0,0,.4);}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:1.3rem;letter-spacing:1px;color:var(--white);}
+.logo span{background:var(--gradient-main);-webkit-background-clip:text;background-clip:text;color:transparent;}
+.logo-icon{width:36px;height:36px;border-radius:50%;background:var(--gradient-main);box-shadow:var(--glow-blue);display:flex;align-items:center;justify-content:center;font-size:16px;animation:pulse 3s infinite;}
+.nav-links{display:flex;gap:32px;list-style:none;}
+.nav-links a{color:var(--white);text-decoration:none;font-size:.92rem;font-weight:500;opacity:.85;position:relative;transition:.3s;}
+.nav-links a::after{content:'';position:absolute;left:0;bottom:-6px;height:2px;width:0;background:var(--gradient-main);transition:.3s;}
+.nav-links a:hover{opacity:1;}
+.nav-links a:hover::after{width:100%;}
+.nav-cta{padding:10px 22px;border-radius:50px;background:var(--gradient-main);color:#04050a;font-weight:600;font-size:.85rem;text-decoration:none;box-shadow:var(--glow-blue);}
+
+/* BUTTONS + RIPPLE */
+.btn{position:relative;overflow:hidden;display:inline-flex;align-items:center;gap:8px;padding:16px 34px;border-radius:50px;font-weight:600;font-size:1rem;cursor:pointer;border:none;text-decoration:none;transition:.4s var(--ease);}
+.btn-primary{background:var(--gradient-main);color:#04050a;box-shadow:var(--glow-blue);}
+.btn-primary:hover{transform:translateY(-3px) scale(1.03);box-shadow:0 0 40px rgba(0,229,255,.55),0 0 40px rgba(168,85,247,.4);}
+.btn-outline{background:rgba(255,255,255,.03);color:var(--white);border:1px solid var(--glass-border);backdrop-filter:blur(6px);}
+.btn-outline:hover{border-color:var(--neon-blue);transform:translateY(-3px) scale(1.03);box-shadow:var(--glow-blue);}
+.ripple{position:absolute;border-radius:50%;background:rgba(255,255,255,.5);transform:scale(0);animation:rip .6s ease-out;pointer-events:none;}
+@keyframes rip{to{transform:scale(4);opacity:0;}}
+
+/* HERO */
+.hero{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:140px 6% 60px;position:relative;}
+.hero-bg-img{position:absolute;inset:0;z-index:-1;overflow:hidden;}
+.hero-bg-img img{width:100%;height:100%;object-fit:cover;opacity:.35;filter:saturate(1.2);animation:heroZoom 18s ease-in-out infinite alternate;}
+.hero-bg-img::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(5,6,10,.5) 0%,rgba(5,6,10,.85) 60%,var(--bg-black) 100%);}
+@keyframes heroZoom{0%{transform:scale(1);}100%{transform:scale(1.12);}}
+.hero-tag{display:inline-flex;align-items:center;gap:8px;padding:8px 18px;border-radius:50px;background:var(--glass-bg);border:1px solid var(--glass-border);font-size:.8rem;color:var(--neon-blue-soft);margin-bottom:26px;backdrop-filter:blur(10px);}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--neon-blue);box-shadow:0 0 10px var(--neon-blue);animation:pulse 1.8s infinite;}
+.hero-logo{width:120px;margin-bottom:20px;filter:drop-shadow(0 0 30px rgba(0,229,255,.5));animation:floatSlow 5s ease-in-out infinite;}
+.hero h1{font-size:clamp(2.8rem,7vw,5.5rem);font-weight:900;line-height:1.05;margin-bottom:20px;letter-spacing:-1px;}
+.hero h1 .gradient{background:var(--gradient-main);-webkit-background-clip:text;background-clip:text;color:transparent;}
+.hero p{color:var(--gray);font-size:1.15rem;max-width:600px;margin:0 auto 40px;line-height:1.7;}
+.hero-buttons{display:flex;gap:18px;flex-wrap:wrap;justify-content:center;margin-bottom:60px;}
+
+/* BADGE DISPONIVEL AGORA */
+.live-badge{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;align-items:center;}
+.live-pill{display:flex;align-items:center;gap:10px;background:var(--glass-bg);border:1px solid var(--glass-border);border-radius:50px;padding:14px 28px;backdrop-filter:blur(14px);box-shadow:var(--glow-purple);font-weight:600;font-size:.95rem;}
+.live-dot{width:10px;height:10px;border-radius:50%;background:#3dff8a;box-shadow:0 0 12px #3dff8a;animation:pulse 1.6s infinite;}
+
+.scroll-indicator{position:absolute;bottom:24px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:8px;color:var(--gray);font-size:.72rem;letter-spacing:2px;}
+.mouse{width:24px;height:38px;border:2px solid var(--glass-border);border-radius:20px;position:relative;}
+.mouse::before{content:'';position:absolute;top:6px;left:50%;transform:translateX(-50%);width:4px;height:8px;background:var(--neon-blue);border-radius:4px;animation:scrollDown 1.6s infinite;}
+@keyframes scrollDown{0%{opacity:1;top:6px;}100%{opacity:0;top:22px;}}
+@keyframes pulse{0%,100%{box-shadow:0 0 8px rgba(0,229,255,.7);}50%{box-shadow:0 0 20px rgba(168,85,247,.9);}}
+@keyframes floatSlow{0%,100%{transform:translateY(0);}50%{transform:translateY(-14px);}}
+
+/* SECTIONS */
+section{padding:120px 6%;position:relative;}
+.section-label{display:inline-block;color:var(--neon-purple-soft);font-size:.85rem;font-weight:600;letter-spacing:3px;text-transform:uppercase;margin-bottom:14px;}
+.section-title{font-size:clamp(2rem,3.6vw,2.8rem);font-weight:800;margin-bottom:20px;max-width:700px;}
+.section-desc{color:var(--gray);font-size:1.05rem;line-height:1.8;max-width:640px;}
+.center{text-align:center;margin-left:auto;margin-right:auto;}
+
+/* COMO JOGAR */
+.steps-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:26px;margin-top:60px;counter-reset:step;}
+.step-card{background:var(--glass-bg);border:1px solid var(--glass-border);border-radius:22px;padding:36px 26px;backdrop-filter:blur(14px);transition:.4s var(--ease);position:relative;overflow:hidden;}
+.step-card:hover{transform:translateY(-10px);border-color:var(--neon-purple);box-shadow:var(--glow-purple);}
+.step-num{width:46px;height:46px;border-radius:50%;border:2px solid var(--neon-blue-soft);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:1.1rem;margin-bottom:20px;color:var(--neon-blue-soft);}
+.step-card h3{font-size:1.05rem;margin-bottom:10px;}
+.step-card p{color:var(--gray);font-size:.88rem;line-height:1.6;}
+
+/* TRAILER */
+.trailer-frame{margin-top:50px;position:relative;border-radius:24px;overflow:hidden;border:1px solid var(--glass-border);box-shadow:var(--glow-blue);aspect-ratio:16/9;max-width:1000px;margin-inline:auto;cursor:pointer;}
+.trailer-frame img{width:100%;height:100%;object-fit:cover;transition:.5s var(--ease);}
+.trailer-frame:hover img{transform:scale(1.05);filter:brightness(.6);}
+.play-btn{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:90px;height:90px;border-radius:50%;background:var(--gradient-main);display:flex;align-items:center;justify-content:center;font-size:2rem;box-shadow:0 0 40px rgba(0,229,255,.6);transition:.4s var(--ease);color:#04050a;}
+.trailer-frame:hover .play-btn{transform:translate(-50%,-50%) scale(1.15);}
+.trailer-ring{position:absolute;top:50%;left:50%;width:90px;height:90px;border-radius:50%;border:2px solid var(--neon-blue-soft);transform:translate(-50%,-50%);animation:ring 2s infinite;}
+@keyframes ring{0%{transform:translate(-50%,-50%) scale(1);opacity:.8;}100%{transform:translate(-50%,-50%) scale(1.6);opacity:0;}}
+
+/* FEATURES */
+.features-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:26px;margin-top:60px;}
+.feature-card{background:var(--glass-bg);border:1px solid var(--glass-border);border-radius:22px;padding:36px 26px;backdrop-filter:blur(14px);transition:.4s var(--ease);position:relative;overflow:hidden;}
+.feature-card::before{content:'';position:absolute;top:-50%;left:-50%;width:200%;height:200%;background:radial-gradient(circle,rgba(0,229,255,.08),transparent 60%);opacity:0;transition:.4s;}
+.feature-card:hover::before{opacity:1;}
+.feature-card:hover{transform:translateY(-10px);border-color:var(--neon-blue);box-shadow:var(--glow-blue);}
+.feature-icon{width:58px;height:58px;border-radius:14px;background:var(--gradient-main);display:flex;align-items:center;justify-content:center;font-size:26px;margin-bottom:22px;box-shadow:var(--glow-blue);transition:.4s var(--ease);}
+.feature-card:hover .feature-icon{transform:rotate(-8deg) scale(1.1);}
+.feature-card h3{font-size:1.1rem;margin-bottom:10px;}
+.feature-card p{color:var(--gray);font-size:.9rem;line-height:1.6;}
+
+/* GALLERY */
+.gallery{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:60px;}
+.gallery-item{position:relative;border-radius:20px;overflow:hidden;aspect-ratio:4/3;border:1px solid var(--glass-border);}
+.gallery-item img{width:100%;height:100%;object-fit:cover;transition:.6s var(--ease);}
+.gallery-item:hover img{transform:scale(1.12) rotate(1deg);}
+.gallery-item .tag{position:absolute;bottom:14px;left:14px;font-size:.75rem;padding:6px 14px;border-radius:50px;background:rgba(5,6,10,.7);border:1px solid var(--glass-border);backdrop-filter:blur(8px);}
+
+/* CTA / WISHLIST */
+.cta{text-align:center;background:linear-gradient(180deg,rgba(168,85,247,.08),rgba(0,229,255,.05));border-radius:26px;padding:100px 6%;border:1px solid var(--glass-border);position:relative;overflow:hidden;}
+.cta::before,.cta::after{content:'';position:absolute;width:300px;height:300px;border-radius:50%;filter:blur(100px);opacity:.4;}
+.cta::before{background:var(--neon-blue);top:-100px;left:-60px;}
+.cta::after{background:var(--neon-purple);bottom:-100px;right:-60px;}
+.cta h2{font-size:clamp(1.8rem,3vw,2.6rem);margin-bottom:18px;position:relative;}
+.cta p{color:var(--gray);max-width:520px;margin:0 auto 34px;position:relative;}
+.wishlist-form{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;position:relative;max-width:480px;margin:0 auto;}
+.wishlist-form input{flex:1;min-width:220px;padding:16px 22px;border-radius:50px;border:1px solid var(--glass-border);background:rgba(255,255,255,.04);color:var(--white);font-family:inherit;font-size:.95rem;outline:none;transition:.3s;}
+.wishlist-form input:focus{border-color:var(--neon-blue);box-shadow:var(--glow-blue);}
+.form-msg{margin-top:16px;font-size:.85rem;color:var(--neon-blue-soft);min-height:20px;}
+
+/* PLATFORMS */
+.platforms{display:flex;justify-content:center;gap:40px;margin-top:50px;flex-wrap:wrap;}
+.platform-pill{display:flex;align-items:center;gap:10px;padding:14px 26px;border-radius:50px;background:var(--glass-bg);border:1px solid var(--glass-border);backdrop-filter:blur(10px);font-size:.9rem;transition:.3s;}
+.platform-pill:hover{border-color:var(--neon-purple);box-shadow:var(--glow-purple);transform:translateY(-4px);}
+
+/* QUEM SOMOS — EQUIPE */
+.team-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:28px;margin-top:60px;}
+.team-card{position:relative;aspect-ratio:3/4;border-radius:22px;overflow:hidden;background:var(--glass-bg);border:1px solid var(--glass-border);backdrop-filter:blur(10px);cursor:pointer;transition:.4s var(--ease);}
+.team-card:hover{transform:translateY(-8px) scale(1.03);box-shadow:var(--glow-purple);border-color:var(--neon-purple);}
+.team-card img{width:100%;height:100%;object-fit:cover;transition:.4s var(--ease);}
+.team-card:hover img{transform:translateY(-14px) scale(1.06);filter:brightness(.5);}
+.team-basic{position:absolute;bottom:0;left:0;right:0;padding:18px;text-align:center;z-index:2;transition:.4s var(--ease);}
+.team-basic h3{font-size:1rem;}
+.team-basic span{color:var(--neon-blue-soft);font-size:.75rem;}
+.team-card:hover .team-basic{opacity:0;transform:translateY(16px);}
+.team-panel{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:22px;background:linear-gradient(180deg,rgba(5,6,10,.4),rgba(5,6,10,.94));opacity:0;transform:translateY(16px);transition:.4s var(--ease);z-index:3;}
+.team-card:hover .team-panel{opacity:1;transform:translateY(0);}
+.team-panel h3{font-size:1.05rem;margin-bottom:4px;}
+.team-panel .role{color:var(--neon-blue-soft);font-size:.72rem;margin-bottom:10px;text-transform:uppercase;letter-spacing:1px;}
+.team-panel p.desc{color:var(--gray);font-size:.78rem;line-height:1.5;margin-bottom:12px;}
+.tech-tags{display:flex;gap:5px;flex-wrap:wrap;justify-content:center;}
+.tech-tags span{font-size:.65rem;padding:3px 9px;border-radius:50px;border:1px solid var(--glass-border);background:rgba(255,255,255,.05);}
+
+footer{padding:50px 6%;border-top:1px solid var(--glass-border);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px;color:var(--gray);font-size:.85rem;}
+
+/* REVEAL ANIMATIONS */
+.reveal{opacity:0;transform:translateY(50px);transition:all .9s var(--ease);}
+.reveal.active{opacity:1;transform:translateY(0);}
+.reveal-left{opacity:0;transform:translateX(-60px);transition:all .9s var(--ease);}
+.reveal-left.active{opacity:1;transform:translateX(0);}
+.reveal-right{opacity:0;transform:translateX(60px);transition:all .9s var(--ease);}
+.reveal-right.active{opacity:1;transform:translateX(0);}
+.reveal-zoom{opacity:0;transform:scale(.85);transition:all .8s var(--ease);}
+.reveal-zoom.active{opacity:1;transform:scale(1);}
+.stagger-1{transition-delay:.1s;} .stagger-2{transition-delay:.25s;} .stagger-3{transition-delay:.4s;} .stagger-4{transition-delay:.55s;}
+
+/* RESPONSIVE */
+@media (max-width:1100px){.features-grid{grid-template-columns:repeat(2,1fr);} .gallery{grid-template-columns:repeat(2,1fr);} .steps-grid{grid-template-columns:repeat(2,1fr);} .team-grid{grid-template-columns:repeat(2,1fr);}}
+@media (max-width:768px){
+  .nav-links{position:fixed;top:0;right:0;height:100vh;width:70%;background:rgba(5,6,10,.97);backdrop-filter:blur(20px);flex-direction:column;justify-content:center;align-items:center;gap:36px;transform:translateX(100%);transition:.4s var(--ease);}
+  .nav-links.open{transform:translateX(0);}
+  .nav-toggle{display:flex !important;}
+  .features-grid{grid-template-columns:1fr;} .gallery{grid-template-columns:1fr;} .steps-grid{grid-template-columns:1fr;} .team-grid{grid-template-columns:1fr;}
+  section{padding:90px 6%;}
+}
+.nav-toggle{display:none;flex-direction:column;gap:5px;cursor:pointer;z-index:1100;}
+.nav-toggle span{width:26px;height:2px;background:var(--white);border-radius:2px;transition:.3s;}
+@media (max-width:480px){.hero-buttons{flex-direction:column;width:100%;} .btn{width:100%;justify-content:center;} .wishlist-form input{width:100%;}}
+</style>
+</head>
+<body>
+
+<div id="bg"></div>
+<div class="grid"></div>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+  <div class="logo"><span class="logo-icon">⚡</span>MOTION<span>VERSE</span></div>
+  <ul class="nav-links">
+    <li><a href="#como-jogar">Como Jogar</a></li>
+    <li><a href="#trailer">Trailer</a></li>
+    <li><a href="#recursos">Recursos</a></li>
+    <li><a href="#galeria">Galeria</a></li>
+    <li><a href="#quem-somos">Quem Somos</a></li>
+  </ul>
+  <a href="#download" class="nav-cta">Jogar Agora</a>
+  <div class="nav-toggle"><span></span><span></span><span></span></div>
+</nav>
+
+<!-- HERO -->
+<header class="hero">
+  <div class="hero-bg-img"><img src="epic_game_key_art_poster_a_futuristic_wa_ce40198b.png" alt="Arte do jogo MotionVerse"></div>
+  <div class="hero-tag reveal"><span class="dot"></span> JÁ DISPONÍVEL · JOGO COM IA & MOTION CAPTURE</div>
+  <img src="futuristic_video_game_logo_emblem_abstra_45df9378.png" alt="Logo MotionVerse" class="hero-logo reveal-zoom">
+  <h1 class="reveal-zoom">MOTION<span class="gradient">VERSE</span></h1>
+  <p class="reveal">Um jogo onde o seu corpo é o controle. Inteligência Artificial + captura de movimentos por câmera, em tempo real, sem controles físicos.</p>
+  <div class="hero-buttons reveal">
+    <a href="#download" class="btn btn-primary">🚀 Jogar Agora</a>
+    <a href="#como-jogar" class="btn btn-outline">▶ Como Jogar</a>
+  </div>
+
+  <!-- STATUS: JOGO JÁ LANÇADO -->
+  <div class="live-badge reveal-zoom">
+    <div class="live-pill"><span class="live-dot"></span> Servidores Online</div>
+    <div class="live-pill">⭐ 4.8/5 de avaliação</div>
+    <div class="live-pill">🎮 Disponível para PC & Notebook</div>
+  </div>
+
+  <div class="scroll-indicator"><div class="mouse"></div>ROLE PARA EXPLORAR</div>
+</header>
+
+<!-- COMO JOGAR -->
+<section id="como-jogar">
+  <span class="section-label reveal">Como Jogar</span>
+  <h2 class="section-title reveal">Comece a jogar em 4 passos simples</h2>
+  <p class="section-desc reveal">Sem controles, sem instalações complicadas. Basta uma câmera e o seu corpo.</p>
+  <div class="steps-grid">
+    <div class="step-card reveal-zoom stagger-1">
+      <div class="step-num">1</div>
+      <h3>Baixe o Jogo</h3>
+      <p>Faça o download do MotionVerse gratuitamente e instale em poucos minutos no seu PC ou notebook.</p>
+    </div>
+    <div class="step-card reveal-zoom stagger-2">
+      <div class="step-num">2</div>
+      <h3>Conecte sua Câmera</h3>
+      <p>Posicione a webcam a cerca de 2 metros de distância, em um ambiente bem iluminado.</p>
+    </div>
+    <div class="step-card reveal-zoom stagger-3">
+      <div class="step-num">3</div>
+      <h3>Calibre seus Movimentos</h3>
+      <p>A IA reconhece automaticamente seu corpo e mapeia suas articulações em segundos.</p>
+    </div>
+    <div class="step-card reveal-zoom stagger-4">
+      <div class="step-num">4</div>
+      <h3>Jogue com o Corpo</h3>
+      <p>Pule, esquive, socando e correndo de verdade — seus movimentos controlam o jogo em tempo real.</p>
+    </div>
+  </div>
+</section>
+
+<!-- TRAILER -->
+<section id="trailer">
+  <div class="center">
+    <span class="section-label reveal">Trailer Oficial</span>
+    <h2 class="section-title center reveal">Assista ao primeiro vislumbre</h2>
+    <p class="section-desc center reveal">Uma prévia da experiência que vai unir jogo, corpo e inteligência artificial em uma única tela.</p>
+  </div>
+  <div class="trailer-frame reveal-zoom" id="trailer-frame">
+    <img src="abstract_illustration_representing_artif_f11af2af.png" alt="Prévia do trailer do jogo MotionVerse">
+    <div class="trailer-ring"></div>
+    <div class="play-btn">▶</div>
+  </div>
+</section>
+
+<!-- RECURSOS -->
+<section id="recursos">
+  <span class="section-label reveal">Recursos</span>
+  <h2 class="section-title reveal">Tecnologia que reinventa como você joga</h2>
+  <p class="section-desc reveal">Quatro pilares que sustentam a experiência MotionVerse.</p>
+  <div class="features-grid">
+    <div class="feature-card reveal-zoom stagger-1"><div class="feature-icon">🧠</div><h3>Inteligência Artificial</h3><p>Modelos de IA processam seus movimentos em tempo real com altíssima precisão.</p></div>
+    <div class="feature-card reveal-zoom stagger-2"><div class="feature-icon">📷</div><h3>Motion Capture</h3><p>A câmera do seu dispositivo se torna o único controle necessário para jogar.</p></div>
+    <div class="feature-card reveal-zoom stagger-3"><div class="feature-icon">🕺</div><h3>Movimento Real</h3><p>Cada gesto e pose do seu corpo se transforma em ação dentro do jogo.</p></div>
+    <div class="feature-card reveal-zoom stagger-4"><div class="feature-icon">🌐</div><h3>Multiplataforma</h3><p>Jogue em PC, notebook ou dispositivos com câmera compatível, sem hardware extra.</p></div>
+  </div>
+</section>
+
+<!-- GALERIA -->
+<section id="galeria">
+  <span class="section-label reveal">Galeria</span>
+  <h2 class="section-title reveal">Um vislumbre do universo MotionVerse</h2>
+  <p class="section-desc reveal">Cenas capturadas direto do universo visual do jogo.</p>
+  <div class="gallery">
+    <div class="gallery-item reveal-zoom stagger-1"><img src="futuristic_hero_illustration_for_an_ai_m_064ff17f.png" alt="Cena do jogo MotionVerse"><span class="tag">Cena 01</span></div>
+    <div class="gallery-item reveal-zoom stagger-2"><img src="epic_game_key_art_poster_a_futuristic_wa_ce40198b.png" alt="Cena do jogo MotionVerse"><span class="tag">Cena 02</span></div>
+    <div class="gallery-item reveal-zoom stagger-3"><img src="abstract_illustration_representing_artif_f11af2af.png" alt="Cena do jogo MotionVerse"><span class="tag">Cena 03</span></div>
+  </div>
+</section>
+
+<!-- QUEM SOMOS -->
+<section id="quem-somos">
+  <span class="section-label reveal">Quem Somos</span>
+  <h2 class="section-title reveal">Os alunos que criaram o MotionVerse</h2>
+  <p class="section-desc reveal">Passe o mouse sobre cada quadradinho para ver a função e as especificações de cada integrante da equipe.</p>
+
+  <div class="team-grid">
+    <div class="team-card reveal-zoom stagger-1">
+      <img src="3d_anime_style_avatar_portrait_of_a_youn_21d50cd5.png" alt="Avatar 3D de integrante da equipe">
+      <div class="team-basic"><h3>Lucas Andrade</h3><span>Programação do Jogo</span></div>
+      <div class="team-panel">
+        <h3>Lucas Andrade</h3>
+        <p class="role">Programação do Jogo (IA)</p>
+        <p class="desc">Implementou os algoritmos de reconhecimento de movimento e integração da IA com o motor do jogo.</p>
+        <div class="tech-tags"><span>Python</span><span>OpenCV</span><span>IA</span></div>
+      </div>
+    </div>
+    <div class="team-card reveal-zoom stagger-2">
+      <img src="3d_anime_style_avatar_portrait_of_a_youn_1af8d055.png" alt="Avatar 3D de integrante da equipe">
+      <div class="team-basic"><h3>Marina Souza</h3><span>Design & UI/UX</span></div>
+      <div class="team-panel">
+        <h3>Marina Souza</h3>
+        <p class="role">Design & UI/UX</p>
+        <p class="desc">Criou a identidade visual do jogo e do site, definindo paleta de cores e experiência do usuário.</p>
+        <div class="tech-tags"><span>Figma</span><span>CSS3</span><span>Design</span></div>
+      </div>
+    </div>
+    <div class="team-card reveal-zoom stagger-3">
+      <img src="3d_anime_style_avatar_portrait_of_a_youn_013c5d71.png" alt="Avatar 3D de integrante da equipe">
+      <div class="team-basic"><h3>Pedro Lima</h3><span>Desenvolvimento Web</span></div>
+      <div class="team-panel">
+        <h3>Pedro Lima</h3>
+        <p class="role">Desenvolvimento Web</p>
+        <p class="desc">Desenvolveu este site institucional, incluindo as animações e interações em JavaScript.</p>
+        <div class="tech-tags"><span>HTML5</span><span>JavaScript</span><span>CSS3</span></div>
+      </div>
+    </div>
+    <div class="team-card reveal-zoom stagger-4">
+      <img src="3d_anime_style_avatar_portrait_of_a_youn_ed72e465.png" alt="Avatar 3D de integrante da equipe">
+      <div class="team-basic"><h3>Beatriz Costa</h3><span>Captura de Movimentos</span></div>
+      <div class="team-panel">
+        <h3>Beatriz Costa</h3>
+        <p class="role">Captura de Movimentos</p>
+        <p class="desc">Responsável pelo mapeamento corporal e calibração do sistema de motion capture via câmera.</p>
+        <div class="tech-tags"><span>Mediapipe</span><span>Python</span><span>Testes</span></div>
+      </div>
+    </div>
+    <div class="team-card reveal-zoom stagger-1">
+      <img src="3d_anime_style_avatar_portrait_of_a_youn_5a32ced5.png" alt="Avatar 3D de integrante da equipe">
+      <div class="team-basic"><h3>Gabriel Rocha</h3><span>Testes & QA</span></div>
+      <div class="team-panel">
+        <h3>Gabriel Rocha</h3>
+        <p class="role">Testes & QA</p>
+        <p class="desc">Testou a jogabilidade e a responsividade do site em diferentes dispositivos e navegadores.</p>
+        <div class="tech-tags"><span>QA</span><span>Git</span><span>Responsividade</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- DOWNLOAD / CTA -->
+<section id="download">
+  <div class="cta reveal-zoom">
+    <h2>Baixe agora e comece a jogar</h2>
+    <p>O MotionVerse já está disponível! Informe seu e-mail para receber o link de download e novidades.</p>
+    <form class="wishlist-form" id="wishlist-form">
+      <input type="email" placeholder="seuemail@exemplo.com" required id="wishlist-email">
+      <button type="submit" class="btn btn-primary">🚀 Baixar Agora</button>
+    </form>
+    <p class="form-msg" id="form-msg"></p>
+
+    <div class="platforms">
+      <div class="platform-pill">🖥️ PC</div>
+      <div class="platform-pill">💻 Notebook</div>
+      <div class="platform-pill">📷 Câmera Compatível</div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <p>© 2026 MotionVerse — Protótipo acadêmico desenvolvido para apresentação.</p>
+  <p>Feito com HTML5, CSS3 & JavaScript.</p>
+</footer>
+
+<script>
+/* ==========================================================================
+   MOTIONVERSE — JS embutido: navbar, menu, reveal, ripple, parallax,
+   partículas, contagem regressiva e formulário de wishlist
+   ========================================================================== */
+document.addEventListener('DOMContentLoaded',()=>{
+
+  /* Navbar dinâmica */
+  const navbar=document.querySelector('.navbar');
+  const onScroll=()=>navbar.classList.toggle('scrolled', window.scrollY>40);
+  window.addEventListener('scroll',onScroll); onScroll();
+
+  /* Menu mobile */
+  const toggle=document.querySelector('.nav-toggle');
+  const links=document.querySelector('.nav-links');
+  toggle.addEventListener('click',()=>links.classList.toggle('open'));
+  links.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>links.classList.remove('open')));
+
+  /* Smooth scroll */
+  document.querySelectorAll('a[href^="#"]').forEach(a=>{
+    a.addEventListener('click',e=>{
+      const t=document.querySelector(a.getAttribute('href'));
+      if(t){e.preventDefault();t.scrollIntoView({behavior:'smooth',block:'start'});}
+    });
+  });
+
+  /* Scroll reveal */
+  const revealEls=document.querySelectorAll('.reveal,.reveal-left,.reveal-right,.reveal-zoom');
+  const obs=new IntersectionObserver(entries=>{
+    entries.forEach(e=>{ if(e.isIntersecting){e.target.classList.add('active'); obs.unobserve(e.target);} });
+  },{threshold:.15});
+  revealEls.forEach(el=>obs.observe(el));
+
+  /* Ripple nos botões */
+  document.querySelectorAll('.btn').forEach(btn=>{
+    btn.addEventListener('click',function(e){
+      const c=document.createElement('span');
+      const d=Math.max(this.clientWidth,this.clientHeight), r=d/2;
+      c.style.width=c.style.height=d+'px';
+      c.style.left=(e.clientX-this.getBoundingClientRect().left-r)+'px';
+      c.style.top=(e.clientY-this.getBoundingClientRect().top-r)+'px';
+      c.classList.add('ripple');
+      const old=this.querySelector('.ripple'); if(old) old.remove();
+      this.appendChild(c);
+      setTimeout(()=>c.remove(),650);
+    });
+  });
+
+  /* Parallax leve no mouse (Hero) */
+  const heroLogo=document.querySelector('.hero-logo');
+  document.querySelector('.hero').addEventListener('mousemove',e=>{
+    const x=(e.clientX/window.innerWidth-0.5)*16;
+    const y=(e.clientY/window.innerHeight-0.5)*16;
+    if(heroLogo) heroLogo.style.transform=`translate(${x}px, ${y}px)`;
+  });
+
+  /* Partículas flutuantes */
+  const colors=['rgba(0,229,255,0.5)','rgba(168,85,247,0.5)'];
+  const total = window.innerWidth<768 ? 16 : 30;
+  for(let i=0;i<total;i++){
+    const p=document.createElement('div');
+    p.classList.add('particle');
+    const size=Math.random()*5+2;
+    p.style.width=p.style.height=size+'px';
+    p.style.background=colors[Math.floor(Math.random()*colors.length)];
+    p.style.left=Math.random()*100+'vw';
+    p.style.top=Math.random()*100+'vh';
+    document.body.appendChild(p);
+    const dur=Math.random()*12000+8000;
+    const dx=(Math.random()-0.5)*200, dy=(Math.random()-0.5)*200;
+    p.animate([
+      {transform:'translate(0,0)',opacity:.6},
+      {transform:`translate(${dx}px, ${dy}px)`,opacity:.1},
+      {transform:'translate(0,0)',opacity:.6}
+    ],{duration:dur,iterations:Infinity,easing:'ease-in-out'});
+  }
+
+  /* Trailer: simula abertura de player ao clicar */
+  document.getElementById('trailer-frame').addEventListener('click',()=>{
+    alert('🎬 Em breve o trailer completo será reproduzido aqui!');
+  });
+
+  /* Formulário de download (simulado, sem back-end) */
+  const form=document.getElementById('wishlist-form');
+  const msg=document.getElementById('form-msg');
+  form.addEventListener('submit',e=>{
+    e.preventDefault();
+    const email=document.getElementById('wishlist-email').value;
+    msg.textContent=`✅ Prontinho! Enviamos o link de download do MotionVerse para ${email}.`;
+    form.reset();
+  });
+
+});
+</script>
+</body>
+</html>
